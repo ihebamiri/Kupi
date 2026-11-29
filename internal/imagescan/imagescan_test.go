@@ -1,8 +1,10 @@
 package imagescan
 
 import (
+	"context"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestParseTrivy(t *testing.T) {
@@ -62,4 +64,24 @@ func TestParseCosign(t *testing.T) {
 	if !r.Signed || len(r.Signatures) != 0 {
 		t.Errorf("unnamed signature = %+v", r)
 	}
+}
+
+func TestScansTakeTurns(t *testing.T) {
+	release, err := takeTurn(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// While one scan runs, the next waits, and gives up when its time is up.
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	if _, err := takeTurn(ctx); err == nil || !strings.Contains(err.Error(), "another scan is still running") {
+		t.Fatalf("second scan: got %v", err)
+	}
+	// Once the first is done, the next one goes.
+	release()
+	again, err := takeTurn(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	again()
 }

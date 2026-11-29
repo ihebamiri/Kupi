@@ -258,7 +258,7 @@ function ScanSection({ images, scans, scanning, canScan, onScan }: { images: str
           </div>
           {scanning && (
             <p className="text-muted">
-              The first scan downloads Trivy's vulnerability database and the image, which can take a few minutes. Later scans take seconds. You can keep building and apply while it runs.
+              If the image isn't on this computer, Kupi pulls it with Docker or Podman first, which is much faster than Trivy fetching it. The very first scan also downloads Trivy's vulnerability database. You can keep building and apply while it runs.
             </p>
           )}
         </>

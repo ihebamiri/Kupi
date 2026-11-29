@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/ihebamiri/kupi/internal/audit"
 	"github.com/ihebamiri/kupi/internal/engine"
@@ -159,11 +160,36 @@ func vaultErr(err error) error {
 func (s *ImageService) ScanTools() map[string]bool { return imagescan.Tools() }
 
 // Scan checks an image for known vulnerabilities with Trivy.
+//
+// Trivy reads an image from Docker or Podman in seconds, but fetching one
+// from a registry itself goes layer by layer and can take many minutes. So
+// when an engine is running and doesn't have the image, Kupi pulls it there
+// first (with a saved registry login, as the Images page does). If that
+// fails, Trivy still tries the registry on its own.
 func (s *ImageService) Scan(ctx context.Context, ref string) (*imagescan.Report, error) {
 	if err := localk8s.ValidImage(ref); err != nil {
 		return nil, err
 	}
+	if c, err := s.engine(ctx); err == nil {
+		auth, _ := s.loginFor(ref)
+		ensureLocal(ctx,
+			func(ctx context.Context) error { _, err := c.Inspect(ctx, ref); return err },
+			func(ctx context.Context) error { return c.Pull(ctx, ref, auth, func(engine.PullProgress) {}) },
+		)
+	}
 	return imagescan.Scan(ctx, ref)
+}
+
+// ensureLocal pulls an image into the local engine when it isn't there yet.
+// It reports whether it pulled; a failed pull isn't an error, since the scan
+// can still fetch the image itself.
+func ensureLocal(ctx context.Context, inspect, pull func(context.Context) error) bool {
+	if inspect(ctx) == nil {
+		return false
+	}
+	pctx, cancel := context.WithTimeout(ctx, 15*time.Minute)
+	defer cancel()
+	return pull(pctx) == nil
 }
 
 // VerifySignature checks an image's Sigstore signatures with cosign.

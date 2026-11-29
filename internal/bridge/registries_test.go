@@ -1,6 +1,7 @@
 package bridge
 
 import (
+	"context"
 	"errors"
 	"testing"
 )
@@ -42,5 +43,24 @@ func TestAuthFailure(t *testing.T) {
 	}
 	if authFailure(errors.New("dial tcp 127.0.0.1:5000: connection refused")) {
 		t.Error("a network error was taken for a missing login")
+	}
+}
+
+func TestEnsureLocal(t *testing.T) {
+	missing := func(context.Context) error { return errors.New("No such image") }
+	present := func(context.Context) error { return nil }
+	pulls := 0
+	pullOK := func(context.Context) error { pulls++; return nil }
+	pullFails := func(context.Context) error { pulls++; return errors.New("unauthorized") }
+
+	if ensureLocal(context.Background(), present, pullOK) || pulls != 0 {
+		t.Fatal("an image that's already local is not pulled again")
+	}
+	if !ensureLocal(context.Background(), missing, pullOK) || pulls != 1 {
+		t.Fatal("a missing image is pulled first")
+	}
+	// A failed pull isn't an error: Trivy can still fetch the image itself.
+	if ensureLocal(context.Background(), missing, pullFails) || pulls != 2 {
+		t.Fatal("a failed pull reports false and the scan goes on")
 	}
 }

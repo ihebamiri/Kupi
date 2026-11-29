@@ -98,6 +98,20 @@ type Report struct {
 
 var severityRank = map[string]int{"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3, "UNKNOWN": 4}
 
+// One scan at a time: Trivy locks its cache, so a second scan run alongside
+// would wait for the first without saying so.
+var scanTurn = make(chan struct{}, 1)
+
+// takeTurn waits for the running scan to finish, or for ctx to end.
+func takeTurn(ctx context.Context) (release func(), err error) {
+	select {
+	case scanTurn <- struct{}{}:
+		return func() { <-scanTurn }, nil
+	case <-ctx.Done():
+		return nil, errors.New("another scan is still running; try again when it's done")
+	}
+}
+
 // Scan runs Trivy on an image (the local copy when there is one).
 func Scan(ctx context.Context, image string) (*Report, error) {
 	path, err := lookPath("trivy")
@@ -106,6 +120,11 @@ func Scan(ctx context.Context, image string) (*Report, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Minute)
 	defer cancel()
+	release, err := takeTurn(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
 	out, errOut, err := run(ctx, path, "image", "--format", "json", "--quiet", "--scanners", "vuln", "--timeout", "14m", image)
 	if err != nil {
 		return nil, fmt.Errorf("trivy: %s", lastLine(errOut, err))
