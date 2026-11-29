@@ -96,7 +96,7 @@ export function ChartPicker({ initialQuery = "", value, onChange }: ChartPickerP
             role="tab"
             aria-selected={mode === m}
             onClick={() => setMode(m)}
-            className={`rounded px-3 py-1 text-[12px] ${mode === m ? "bg-panel-2 font-medium text-fg" : "text-muted hover:text-fg"}`}
+            className={`rounded px-3 py-1 text-[12px] ${mode === m ? "bg-accent/15 font-semibold text-accent ring-1 ring-inset ring-accent/40" : "text-muted hover:text-fg"}`}
           >
             {m === "search" ? "Search Artifact Hub" : "Repository address"}
           </button>

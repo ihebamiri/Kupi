@@ -3,6 +3,7 @@ import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { Box, Bug, Cloud, Database, FileText, Globe, HardDrive, KeyRound, Network, Server, Shield, ShieldAlert, ShieldCheck, Timer, TrendingUp } from "lucide-react";
 import { blockSummary, type Block, type BlockKind } from "../lib/build";
 import type { PodSummary } from "../lib/api";
+import { kindTile } from "../lib/kindColors";
 import type { PodSecurity } from "../lib/podsecurity";
 
 export const BLOCK_ICONS: Record<BlockKind, typeof Box> = {
@@ -75,7 +76,7 @@ export const BuildNode = memo(function BuildNode({ data, selected }: NodeProps) 
     >
       <Handle id="l" type="source" position={Position.Left} className={handle} isConnectable={!liveMode} />
       <div className="flex items-center gap-2.5">
-        <span className="grid size-8 shrink-0 place-items-center rounded-md bg-panel-2 text-muted">
+        <span className={`grid size-8 shrink-0 place-items-center rounded-md ${kindTile(block.kind)}`}>
           <Icon className="size-4" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">

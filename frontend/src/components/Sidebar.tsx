@@ -28,7 +28,7 @@ function FooterButton({ label, active, onClick, icon }: { label: string; active:
       title={label}
       aria-current={active ? "page" : undefined}
       onClick={onClick}
-      className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] ${active ? "bg-accent/12 text-fg" : "text-muted hover:bg-panel-2 hover:text-fg"}`}
+      className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] ${active ? "bg-orange/12 text-fg [&>svg]:text-orange" : "text-muted hover:bg-panel-2 hover:text-fg"}`}
     >
       {icon} {label}
     </button>
@@ -43,7 +43,7 @@ function NavButton({ active, onClick, icon, children, title, label }: { active: 
       aria-label={label}
       aria-current={active ? "page" : undefined}
       className={`relative flex w-full items-center gap-2 rounded-md px-2.5 py-[5px] text-left text-[13px] transition-colors ${
-        active ? "bg-accent/12 font-medium text-fg before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-accent" : "text-muted hover:bg-panel-2 hover:text-fg"
+        active ? "bg-orange/12 font-medium text-fg before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-orange [&>svg]:text-orange" : "text-muted hover:bg-panel-2 hover:text-fg"
       }`}
     >
       {icon}
@@ -53,7 +53,7 @@ function NavButton({ active, onClick, icon, children, title, label }: { active: 
 }
 
 function SectionLabel({ children }: { children: ReactNode }) {
-  return <div className="px-2.5 pt-3 pb-1 text-[10.5px] font-semibold tracking-[0.08em] text-muted/80 uppercase">{children}</div>;
+  return <div className="px-2.5 pt-3 pb-1 text-[10.5px] font-bold tracking-[0.1em] text-accent/90 uppercase">{children}</div>;
 }
 
 export function Sidebar({ version }: { version: string }) {
@@ -92,7 +92,7 @@ export function Sidebar({ version }: { version: string }) {
     });
 
   return (
-    <nav aria-label="Main" className="flex w-60 shrink-0 flex-col border-r border-line bg-panel">
+    <nav aria-label="Main" className="flex w-60 shrink-0 flex-col border-r border-line bg-linear-to-b from-panel via-panel to-bg">
       <div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-line px-4">
         <KupiLogo className="size-7" />
         <span className="text-[14px] font-semibold tracking-[0.2em]">KUPI</span>
@@ -143,7 +143,7 @@ export function Sidebar({ version }: { version: string }) {
         </NavButton>
         <NavButton label="Port forwards" active={is({ page: "forwards" })} onClick={() => navigate({ page: "forwards" })} icon={<Cable className={icon} aria-hidden />}>
           Port forwards
-          {forwards.length > 0 && <span className="ml-auto rounded bg-accent/20 px-1.5 text-[11px] text-accent">{forwards.length}</span>}
+          {forwards.length > 0 && <span className="ml-auto rounded bg-orange/20 px-1.5 text-[11px] font-medium text-orange">{forwards.length}</span>}
         </NavButton>
         <NavButton label="Images" active={is({ page: "images" })} onClick={() => navigate({ page: "images" })} icon={<Layers className={icon} aria-hidden />}>
           Images

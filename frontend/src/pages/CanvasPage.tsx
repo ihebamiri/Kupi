@@ -290,7 +290,7 @@ function Canvas() {
                   role="tab"
                   aria-selected={overlay === o}
                   onClick={() => setOverlay(o)}
-                  className={`rounded px-2.5 py-1 text-[12px] capitalize ${overlay === o ? "bg-panel-2 font-medium text-fg" : "text-muted hover:text-fg"}`}
+                  className={`rounded px-2.5 py-1 text-[12px] capitalize ${overlay === o ? "bg-accent/15 font-semibold text-accent ring-1 ring-inset ring-accent/40" : "text-muted hover:text-fg"}`}
                 >
                   {o}
                 </button>

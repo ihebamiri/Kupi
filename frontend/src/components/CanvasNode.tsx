@@ -3,6 +3,7 @@ import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { Box, Container, FileText, Globe, HardDrive, KeyRound, Network, Timer, TrendingUp, TriangleAlert } from "lucide-react";
 import type { GraphNode } from "../lib/canvas";
 import type { PodSummary } from "../lib/api";
+import { kindTile } from "../lib/kindColors";
 
 export interface CanvasNodeData extends Record<string, unknown> {
   node: GraphNode;
@@ -50,7 +51,7 @@ export const CanvasNode = memo(function CanvasNode({ data }: NodeProps) {
       title={`${node.kind} ${node.namespace ? `${node.namespace}/` : ""}${node.name}`}
     >
       <Handle type="target" position={Position.Left} className="!size-1.5 !border-0 !bg-line" />
-      <span className="grid size-8 shrink-0 place-items-center rounded-md bg-panel-2 text-muted">
+      <span className={`grid size-8 shrink-0 place-items-center rounded-md ${missing ? "bg-bad/15" : kindTile(node.kind)}`}>
         {missing ? <TriangleAlert className="size-4 text-bad" aria-hidden /> : <Icon className="size-4" aria-hidden />}
       </span>
       <div className="min-w-0 flex-1">

@@ -1,78 +1,90 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. The palette comes from Kupi's logo: a deep navy K and a
- * cyan arrow. Dark is the default; "system" follows the OS, and Settings
- * can force either theme with data-theme on <html>.
+ * Design tokens. Navy surfaces from Kupi's logo, with orange as the main
+ * accent and the logo's cyan as the second. Warnings are yellow so they never
+ * read as decoration. Dark is the default; "system" follows the OS, and
+ * Settings can force either theme with data-theme on <html>.
  */
 :root {
-  --kupi-bg: #0b1020;
-  --kupi-panel: #111830;
-  --kupi-panel-2: #18213d;
-  --kupi-line: #263254;
-  --kupi-fg: #e7ebf6;
-  --kupi-muted: #95a1bf;
-  --kupi-accent: #5580ff;
-  --kupi-accent-fg: #ffffff;
+  --kupi-bg: #060a16;
+  --kupi-panel: #0e1529;
+  --kupi-panel-2: #182240;
+  --kupi-line: #34446e;
+  --kupi-fg: #f8faff;
+  --kupi-muted: #c3cce3;
+  --kupi-accent: #ff7a1a;
+  --kupi-accent-deep: #e85d04;
+  --kupi-accent-fg: #170a02;
   --kupi-accent-2: #22c3e6;
-  --kupi-good: #34d399;
-  --kupi-warn: #f5b84a;
-  --kupi-bad: #f7687a;
-  --kupi-local: #34d399;
+  --kupi-violet: #b69cff;
+  --kupi-orange: var(--kupi-accent);
+  --kupi-orange-fg: var(--kupi-accent-fg);
+  --kupi-good: #3ee0a1;
+  --kupi-warn: #ffd23f;
+  --kupi-bad: #ff6b81;
+  --kupi-local: #3ee0a1;
   --kupi-dev: #38bdf8;
-  --kupi-staging: #f5b84a;
-  --kupi-production: #f7687a;
-  --kupi-logo-k: #e8edff;
+  --kupi-staging: #ffd23f;
+  --kupi-production: #ff6b81;
+  --kupi-logo-k: #f8faff;
   --kupi-logo-arrow: #22c3e6;
-  --kupi-glow: rgba(85, 128, 255, 0.1);
+  --kupi-glow: rgba(255, 122, 26, 0.13);
+  --kupi-glow-2: rgba(34, 195, 230, 0.08);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --kupi-bg: #f4f6fb;
+    --kupi-bg: #eaeef6;
     --kupi-panel: #ffffff;
-    --kupi-panel-2: #eef1f8;
-    --kupi-line: #dce2ef;
-    --kupi-fg: #131a33;
-    --kupi-muted: #5a6586;
-    --kupi-accent: #2b44b8;
+    --kupi-panel-2: #e3e8f2;
+    --kupi-line: #c3cce0;
+    --kupi-fg: #070c1c;
+    --kupi-muted: #3b4664;
+    --kupi-accent: #c74600;
+    --kupi-accent-deep: #a33900;
     --kupi-accent-fg: #ffffff;
-    --kupi-accent-2: #0ea5c6;
-    --kupi-good: #0f8f5f;
-    --kupi-warn: #a86b00;
-    --kupi-bad: #c8324a;
-    --kupi-local: #0f8f5f;
+    --kupi-accent-2: #0a8fb0;
+    --kupi-violet: #6d3fd6;
+    --kupi-good: #0a7f52;
+    --kupi-warn: #8f6200;
+    --kupi-bad: #c42340;
+    --kupi-local: #0a7f52;
     --kupi-dev: #0b7fb5;
-    --kupi-staging: #a86b00;
-    --kupi-production: #c8324a;
-    --kupi-logo-k: #1f2e7a;
+    --kupi-staging: #8f6200;
+    --kupi-production: #c42340;
+    --kupi-logo-k: #14204f;
     --kupi-logo-arrow: #1ebde0;
-    --kupi-glow: rgba(43, 68, 184, 0.07);
+    --kupi-glow: rgba(217, 78, 0, 0.09);
+    --kupi-glow-2: rgba(10, 143, 176, 0.07);
     color-scheme: light;
   }
 }
 
 :root[data-theme="light"] {
-  --kupi-bg: #f4f6fb;
+  --kupi-bg: #eaeef6;
   --kupi-panel: #ffffff;
-  --kupi-panel-2: #eef1f8;
-  --kupi-line: #dce2ef;
-  --kupi-fg: #131a33;
-  --kupi-muted: #5a6586;
-  --kupi-accent: #2b44b8;
+  --kupi-panel-2: #e3e8f2;
+  --kupi-line: #c3cce0;
+  --kupi-fg: #070c1c;
+  --kupi-muted: #3b4664;
+  --kupi-accent: #c74600;
+  --kupi-accent-deep: #a33900;
   --kupi-accent-fg: #ffffff;
-  --kupi-accent-2: #0ea5c6;
-  --kupi-good: #0f8f5f;
-  --kupi-warn: #a86b00;
-  --kupi-bad: #c8324a;
-  --kupi-local: #0f8f5f;
+  --kupi-accent-2: #0a8fb0;
+  --kupi-violet: #6d3fd6;
+  --kupi-good: #0a7f52;
+  --kupi-warn: #8f6200;
+  --kupi-bad: #c42340;
+  --kupi-local: #0a7f52;
   --kupi-dev: #0b7fb5;
-  --kupi-staging: #a86b00;
-  --kupi-production: #c8324a;
-  --kupi-logo-k: #1f2e7a;
+  --kupi-staging: #8f6200;
+  --kupi-production: #c42340;
+  --kupi-logo-k: #14204f;
   --kupi-logo-arrow: #1ebde0;
-  --kupi-glow: rgba(43, 68, 184, 0.07);
+  --kupi-glow: rgba(217, 78, 0, 0.09);
+  --kupi-glow-2: rgba(10, 143, 176, 0.07);
   color-scheme: light;
 }
 
@@ -84,8 +96,12 @@
   --color-fg: var(--kupi-fg);
   --color-muted: var(--kupi-muted);
   --color-accent: var(--kupi-accent);
+  --color-accent-deep: var(--kupi-accent-deep);
   --color-accent-fg: var(--kupi-accent-fg);
   --color-accent-2: var(--kupi-accent-2);
+  --color-violet: var(--kupi-violet);
+  --color-orange: var(--kupi-orange);
+  --color-orange-fg: var(--kupi-orange-fg);
   --color-good: var(--kupi-good);
   --color-warn: var(--kupi-warn);
   --color-bad: var(--kupi-bad);
@@ -105,9 +121,10 @@ body,
 
 body {
   margin: 0;
-  /* A faint glow of the accent at the top right keeps large pages from looking flat. */
+  /* Faint glows, warm at the top right and cool at the bottom left, keep large pages from looking flat. */
   background:
     radial-gradient(1100px 520px at 100% -8%, var(--kupi-glow), transparent 70%),
+    radial-gradient(900px 480px at -5% 108%, var(--kupi-glow-2), transparent 70%),
     var(--kupi-bg);
   color: var(--kupi-fg);
   font-family: var(--font-sans);

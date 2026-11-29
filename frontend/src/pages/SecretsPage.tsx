@@ -93,7 +93,7 @@ export function SecretsPage({ initial }: { initial?: Selected }) {
           <>
             <div role="tablist" aria-label="Secrets view" className="flex rounded-md border border-line p-0.5">
               {(["secrets", "scan"] as const).map((t) => (
-                <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded px-3 py-1 text-[13px] ${tab === t ? "bg-panel-2 font-medium text-fg" : "text-muted hover:text-fg"}`}>
+                <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded px-3 py-1 text-[13px] ${tab === t ? "bg-accent/15 font-semibold text-accent ring-1 ring-inset ring-accent/40" : "text-muted hover:text-fg"}`}>
                   {t === "secrets" ? "Secrets" : "Exposure scan"}
                 </button>
               ))}

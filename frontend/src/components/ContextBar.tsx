@@ -40,7 +40,8 @@ export function ContextBar() {
   };
 
   return (
-    <div className={`flex h-12 shrink-0 items-center gap-3 border-t-2 border-b border-b-line bg-panel/60 px-5 backdrop-blur ${meta.border}`}>
+    // Only production gets a coloured edge: a warning that's hard to miss. The profile badge names the others.
+    <div className={`flex h-12 shrink-0 items-center gap-3 border-b border-b-line bg-panel/60 px-5 backdrop-blur ${needsReason ? `border-t-2 ${meta.border}` : ""}`}>
       <select
         aria-label="Active cluster"
         className="max-w-72 truncate rounded-md border border-line bg-panel-2 px-2 py-1 text-[13px] font-medium text-fg"

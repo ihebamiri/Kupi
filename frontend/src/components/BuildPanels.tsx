@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bug, Check, CircleCheck, CircleX, Cloud, Plus, RotateCcw, ShieldAlert, ShieldCheck, Shield, Trash2 } from "lucide-react";
 import { Button, Field, Notice, inputClass } from "./ui";
 import type { LiveState } from "./BuildNode";
@@ -249,16 +249,36 @@ function ScanSection({ images, scans, scanning, canScan, onScan }: { images: str
         );
       })}
       {canScan ? (
-        <div>
-          <Button busy={scanning} icon={<Bug className="size-4" />} onClick={() => onScan(images)}>
-            Scan with Trivy
-          </Button>
-        </div>
+        <>
+          <div className="flex items-center gap-2">
+            <Button busy={scanning} icon={<Bug className="size-4" />} onClick={() => onScan(images)}>
+              {scanning ? "Scanning…" : "Scan with Trivy"}
+            </Button>
+            {scanning && <Elapsed />}
+          </div>
+          {scanning && (
+            <p className="text-muted">
+              The first scan downloads Trivy's vulnerability database and the image, which can take a few minutes. Later scans take seconds. You can keep building and apply while it runs.
+            </p>
+          )}
+        </>
       ) : (
         <p className="text-muted">Install Trivy to scan images here. The Images page explains how.</p>
       )}
     </div>
   );
+}
+
+/** Seconds since it appeared, so a long wait visibly moves. */
+function Elapsed() {
+  const [start] = useState(() => Date.now());
+  const [now, setNow] = useState(start);
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  const s = Math.floor((now - start) / 1000);
+  return <span className="font-mono text-[11.5px] text-muted tabular-nums">{s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`}</span>;
 }
 
 // --- Link ---------------------------------------------------------------------

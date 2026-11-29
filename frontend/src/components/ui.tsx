@@ -4,8 +4,9 @@ import { LoaderCircle } from "lucide-react";
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent text-accent-fg shadow-sm shadow-accent/25 hover:brightness-110 active:brightness-95",
-  secondary: "border border-line bg-panel-2 text-fg hover:border-accent/50 hover:bg-panel-2/80",
+  primary:
+    "bg-linear-to-b from-accent to-accent-deep font-semibold text-accent-fg shadow-md shadow-accent/30 ring-1 ring-inset ring-white/20 hover:brightness-110 hover:shadow-accent/45 active:brightness-95",
+  secondary: "border border-line bg-panel-2 text-fg hover:border-accent/70 hover:text-accent",
   ghost: "text-muted hover:bg-panel-2 hover:text-fg",
   danger: "bg-bad text-white shadow-sm shadow-bad/25 hover:brightness-110",
 };
@@ -39,16 +40,17 @@ export function Badge({ className = "", children, title }: { className?: string;
 
 type Tone = "info" | "warn" | "bad" | "good";
 
+// A coloured edge on the left makes each kind of notice easy to tell apart at a glance.
 const TONES: Record<Tone, string> = {
-  info: "border-line bg-panel-2 text-fg",
-  warn: "border-warn/40 bg-warn/10 text-fg",
-  bad: "border-bad/40 bg-bad/10 text-fg",
-  good: "border-good/40 bg-good/10 text-fg",
+  info: "border-line border-l-accent-2 bg-panel-2 text-fg",
+  warn: "border-warn/45 border-l-warn bg-warn/10 text-fg",
+  bad: "border-bad/45 border-l-bad bg-bad/10 text-fg",
+  good: "border-good/45 border-l-good bg-good/10 text-fg",
 };
 
 export function Notice({ tone = "info", icon, children }: { tone?: Tone; icon?: ReactNode; children: ReactNode }) {
   return (
-    <div className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-[13px] leading-5 ${TONES[tone]}`}>
+    <div className={`flex items-start gap-2 rounded-lg border border-l-[3px] px-3 py-2 text-[13px] leading-5 ${TONES[tone]}`}>
       {icon && <span className="mt-0.5 shrink-0">{icon}</span>}
       <div className="min-w-0">{children}</div>
     </div>
@@ -72,7 +74,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="mb-5 flex items-start justify-between gap-4">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-fg">{title}</h1>
+        <h1 className="text-[22px] font-bold tracking-tight text-fg">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-[13px] text-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
@@ -91,7 +93,7 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-        checked ? "border-accent bg-accent" : "border-line bg-panel-2"
+        checked ? "border-accent bg-accent shadow-sm shadow-accent/40" : "border-line bg-panel-2"
       }`}
     >
       <span className={`inline-block size-3.5 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-[18px]" : "translate-x-[2px]"}`} />
@@ -110,7 +112,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`rounded px-2.5 py-1 text-[12px] transition-colors ${value === o.value ? "bg-accent text-accent-fg shadow-sm" : "text-muted hover:text-fg"}`}
+          className={`rounded px-2.5 py-1 text-[12px] transition-colors ${value === o.value ? "bg-orange font-medium text-orange-fg shadow-sm shadow-orange/25" : "text-muted hover:text-fg"}`}
         >
           {o.label}
         </button>

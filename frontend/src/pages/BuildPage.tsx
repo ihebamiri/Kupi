@@ -25,6 +25,7 @@ import { copyText } from "../lib/bytes";
 import { BLOCKS, WORKLOADS, blockChanged, buildObjects, buildPlan, check, linkFor, newBlock, rebase, type Block, type BlockKind, type BuildModel, type Issue, type Link } from "../lib/build";
 import { importGraph, importable } from "../lib/buildImport";
 import { useLive } from "../lib/buildLive";
+import { kindTile } from "../lib/kindColors";
 import type { GraphEdge, GraphNode } from "../lib/canvas";
 import { evaluatePod, podRequests, podSpecOf, type PodSecurity } from "../lib/podsecurity";
 import { useClusters } from "../state/clusters";
@@ -213,10 +214,12 @@ function Builder({ importNamespace }: { importNamespace?: string }) {
     setModel((m) => ({ ...m, blocks: [...m.blocks, newBlock(kind, bid, m.blocks)] }));
     setPositions((p) => {
       if (at) return { ...p, [bid]: at };
-      // Below everything already on the canvas, so a new block never covers one.
-      const ys = Object.values(p).map((q) => q.y);
-      const left = Object.values(p).length ? Math.min(...Object.values(p).map((q) => q.x)) : 40;
-      return { ...p, [bid]: { x: left, y: ys.length ? Math.max(...ys) + 120 : 40 } };
+      // The first free spot of a three-wide grid, so a new block never covers one.
+      const taken = Object.values(p);
+      for (let i = 0; ; i++) {
+        const spot = { x: 40 + (i % 3) * 270, y: 40 + Math.floor(i / 3) * 120 };
+        if (!taken.some((q) => Math.abs(q.x - spot.x) < 240 && Math.abs(q.y - spot.y) < 100)) return { ...p, [bid]: spot };
+      }
     });
     setSelected(bid);
     setSelectedLink(null);
@@ -467,6 +470,7 @@ function Builder({ importNamespace }: { importNamespace?: string }) {
   const selLink = model.links.find((l) => l.id === selectedLink);
   const canApply = errors.length === 0 && objects.length > 0;
   const hasImported = model.blocks.some((b) => b.source);
+  const namespaceOk = /^[a-z0-9]([-a-z0-9]*[a-z0-9])?$/.test(model.namespace.trim()) && model.namespace.trim().length <= 63;
   const routed = model.links.some((l) => l.kind === "routes");
   const applyTitle = !active ? "Connect to a cluster to apply" : errors.length ? "Fix the problems under Checks first" : objects.length === 0 ? "Nothing has changed yet" : undefined;
 
@@ -486,9 +490,11 @@ function Builder({ importNamespace }: { importNamespace?: string }) {
               }}
               onClick={() => addBlock(b.kind)}
               title={`${b.kind}: drag onto the canvas, or click to add one`}
-              className="flex cursor-grab items-center gap-2 rounded-md border border-line bg-panel px-2 py-1.5 text-left hover:border-accent/60 active:cursor-grabbing"
+              className="flex cursor-grab items-center gap-2 rounded-md border border-line bg-panel px-2 py-1.5 text-left transition hover:-translate-y-px hover:border-accent/70 hover:shadow-md hover:shadow-accent/10 active:cursor-grabbing"
             >
-              <Icon className="size-4 shrink-0 text-muted" aria-hidden />
+              <span className={`grid size-7 shrink-0 place-items-center rounded-md ${kindTile(b.kind)}`}>
+                <Icon className="size-4" aria-hidden />
+              </span>
               <span className="min-w-0">
                 <span className="block truncate text-[12.5px] font-medium">{b.label}</span>
                 <span className="block truncate text-[11px] text-muted">{b.description}</span>
@@ -505,7 +511,10 @@ function Builder({ importNamespace }: { importNamespace?: string }) {
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <h1 className="text-lg font-semibold">Build</h1>
           <span className="text-[12px] text-muted">
-            {model.blocks.length} {model.blocks.length === 1 ? "block" : "blocks"} · {objects.length} {objects.length === 1 ? "object" : "objects"} to apply
+            {model.blocks.length} {model.blocks.length === 1 ? "block" : "blocks"} ·{" "}
+            <span className={objects.length ? "font-medium text-orange" : ""}>
+              {objects.length} {objects.length === 1 ? "object" : "objects"} to apply
+            </span>
           </span>
           {!live && <CapacityMeter need={need} cap={capacity} />}
           <div className="ml-auto flex items-center gap-2">
@@ -534,6 +543,11 @@ function Builder({ importNamespace }: { importNamespace?: string }) {
                 <Button variant="primary" busy={busy} icon={<Play className="size-4" />} disabled={!canApply || !active} title={applyTitle ?? "Preview the change, apply it, and watch it come alive"} onClick={() => void prepare(false)}>
                   Apply
                 </Button>
+                {active && errors.length > 0 && (
+                  <button className="text-[12px] font-medium text-bad hover:underline" onClick={() => setPanel("checks")}>
+                    {errors.length === 1 ? "1 problem to fix" : `${errors.length} problems to fix`}
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -546,12 +560,14 @@ function Builder({ importNamespace }: { importNamespace?: string }) {
                 aria-label="Namespace"
                 value={model.namespace}
                 disabled={hasImported}
-                title={hasImported ? "Objects opened from the cluster stay in their namespace" : undefined}
+                aria-invalid={!namespaceOk}
+                title={hasImported ? "Objects opened from the cluster stay in their namespace" : namespaceOk ? undefined : "Lowercase letters, digits and dashes only, like my-app"}
                 onChange={(e) => setModel((m) => ({ ...m, namespace: e.target.value }))}
-                className={`${inputClass} h-7 w-36 font-mono`}
+                className={`${inputClass} h-7 w-36 font-mono ${namespaceOk ? "" : "border-bad focus:border-bad focus:ring-bad/20"}`}
                 spellCheck={false}
               />
             </label>
+            {!namespaceOk && <span className="text-bad">Lowercase letters, digits and dashes only (my-app, not my_app).</span>}
             {!hasImported && (
               <label className="flex items-center gap-1.5">
                 <Switch label="Create the namespace too" checked={model.createNamespace} onChange={(v) => setModel((m) => ({ ...m, createNamespace: v }))} />
